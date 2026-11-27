@@ -2,7 +2,13 @@
 #include <Eigen/Core>
 namespace uipc
 {
+// Scalar of the CUDA PCG (matrix, vectors, preconditioner, reductions).
+// Chosen at compile time by the CMake option MESHFEM_CUDA_PCG_FLOAT.
+#ifdef MESHFEM_CUDA_PCG_FLOAT
+using Float  = float;
+#else
 using Float  = double;
+#endif
 using IndexT = int32_t;
 using SizeT  = std::size_t;
 using I32    = int32_t;

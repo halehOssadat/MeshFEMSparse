@@ -18,6 +18,7 @@ option(MESHFEM_WITH_MKL_PARDISO      "Compile MeshFEM with MKL Pardiso"   OFF)
 option(MESHFEM_WITH_PARDISO          "Compile MeshFEM with Pardiso"   OFF)
 option(MESHFEM_WITH_CUDSS            "Compile MeshFEM with NVIDIA cuDSS (GPU sparse direct solver)"   OFF)
 option(MESHFEM_WITH_CUDA_PCG         "Compile MeshFEM with the CUDA PCG solver ported from libuipc"   OFF)
+option(MESHFEM_CUDA_PCG_FLOAT        "Run the CUDA PCG in float instead of double (API stays double)" OFF)
 option(MESHFEM_NO_GPL                "Compile MeshFEM without GPL-licensed dependencies (UMFPACK, supernodal CHOLMOD, etc.)" OFF)
 option(MESHFEM_WITH_CHOLMOD          "Compile MeshFEM with CHOLMOD for LL^T factorization" ON)
 option(MESHFEM_WITH_UMFPACK          "Compile MeshFEM with UMFPACK for LU factorization (GPL licensed)" OFF)
@@ -190,6 +191,10 @@ if (MESHFEM_WITH_CUDA_PCG)
         $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr>
     )
     target_link_libraries(MeshFEMSparseCUDA PUBLIC MeshFEMCore Eigen3::Eigen CUDA::cudart)
+    # PRIVATE: only the CUDA sources see the libuipc `Float`; CudaPCGWrapper's API stays double.
+    if (MESHFEM_CUDA_PCG_FLOAT)
+        target_compile_definitions(MeshFEMSparseCUDA PRIVATE MESHFEM_CUDA_PCG_FLOAT)
+    endif()
 
     # Host-side (C++17) MeshFEM -> libuipc input conversion, compiled into MeshFEMSparse itself.
     target_sources(MeshFEMSparse PRIVATE

@@ -20,6 +20,10 @@ public:
 
     const std::string &solver() const;
 
+    // True when MeshFEMSparse was built with MESHFEM_CUDA_PCG_FLOAT: the PCG then runs in
+    // float on the GPU (H, b and x are converted on the host; this API stays double).
+    static bool isSinglePrecision();
+
     // Convert H to libuipc's BCOO on the GPU and assemble the preconditioner.
     void compute(const BlockCSCHessianBase &H);
 
